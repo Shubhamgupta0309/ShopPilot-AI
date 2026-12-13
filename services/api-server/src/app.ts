@@ -12,6 +12,7 @@ import { storefrontRouter } from './routes/storefront.routes.js';
 import { tenantRouter } from './routes/tenant.routes.js';
 import { tenantAiRouter } from './routes/tenantAi.routes.js';
 import { internalAgentRouter } from './routes/internalAgent.routes.js';
+import { adminRouter } from './routes/admin.routes.js';
 
 export function createApp() {
   const app = express();
@@ -52,6 +53,7 @@ export function createApp() {
   app.use('/api/v1/tenant/ai', tenantAiRouter);
   app.use('/api/v1/tenant', tenantRouter);
   app.use('/api/v1/internal/agent-tools', internalAgentRouter);
+  app.use('/api/v1/admin', adminRouter);
 
   app.use((_req, res) => {
     res.status(404).json({
