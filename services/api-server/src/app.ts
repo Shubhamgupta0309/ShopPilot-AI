@@ -8,6 +8,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './routes/health.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { webhookRouter } from './routes/webhook.routes.js';
+import { storefrontRouter } from './routes/storefront.routes.js';
 
 export function createApp() {
   const app = express();
@@ -44,6 +45,7 @@ export function createApp() {
   app.use('/api/v1/health', healthRouter);
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/webhooks', webhookRouter);
+  app.use('/api/v1/storefront/:tenantSlug', storefrontRouter);
 
   app.use((_req, res) => {
     res.status(404).json({
