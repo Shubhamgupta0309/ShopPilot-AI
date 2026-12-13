@@ -9,6 +9,7 @@ import { healthRouter } from './routes/health.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { webhookRouter } from './routes/webhook.routes.js';
 import { storefrontRouter } from './routes/storefront.routes.js';
+import { tenantRouter } from './routes/tenant.routes.js';
 
 export function createApp() {
   const app = express();
@@ -46,6 +47,7 @@ export function createApp() {
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/webhooks', webhookRouter);
   app.use('/api/v1/storefront/:tenantSlug', storefrontRouter);
+  app.use('/api/v1/tenant', tenantRouter);
 
   app.use((_req, res) => {
     res.status(404).json({
