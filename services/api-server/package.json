@@ -13,7 +13,11 @@
   },
   "dependencies": {
     "@shoppilot/database": "0.1.0",
+    "@shoppilot/external-connectors": "0.1.0",
+    "@shoppilot/notification-mock": "0.1.0",
+    "@shoppilot/payment-mock": "0.1.0",
     "@shoppilot/shared-types": "0.1.0",
+    "@shoppilot/shipping-mock": "0.1.0",
     "@shoppilot/utilities": "0.1.0",
     "bullmq": "^5.34.3",
     "cookie-parser": "^1.4.7",
