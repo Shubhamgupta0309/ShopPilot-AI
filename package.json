@@ -1,0 +1,31 @@
+{
+  "name": "shoppilot-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ShopPilot AI - Multi-tenant AI-powered e-commerce operations platform",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "integrations/*",
+    "services/api-server",
+    "services/notification-service",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build --workspace=@shoppilot/shared-types && npm run build --workspace=@shoppilot/utilities && npm run build --workspace=@shoppilot/database",
+    "db:generate": "npm run db:generate --workspace=@shoppilot/database",
+    "db:migrate": "npm run db:migrate --workspace=@shoppilot/database",
+    "db:push": "npm run db:push --workspace=@shoppilot/database",
+    "db:seed": "npm run db:seed --workspace=@shoppilot/database",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
