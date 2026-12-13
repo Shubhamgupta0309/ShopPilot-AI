@@ -16,14 +16,18 @@
   ],
   "scripts": {
     "build:packages": "npm run build --workspace=@shoppilot/shared-types && npm run build --workspace=@shoppilot/utilities && npm run build --workspace=@shoppilot/database",
+    "build:integrations": "npm run build --workspace=@shoppilot/payment-mock && npm run build --workspace=@shoppilot/shipping-mock && npm run build --workspace=@shoppilot/notification-mock && npm run build --workspace=@shoppilot/external-connectors",
+    "build:services": "npm run build --workspace=@shoppilot/api-server && npm run build --workspace=@shoppilot/notification-service",
     "db:generate": "npm run db:generate --workspace=@shoppilot/database",
     "db:migrate": "npm run db:migrate --workspace=@shoppilot/database",
     "db:push": "npm run db:push --workspace=@shoppilot/database",
     "db:seed": "npm run db:seed --workspace=@shoppilot/database",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.1",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"

@@ -32,6 +32,104 @@ services:
       timeout: 5s
       retries: 10
 
+  ai-agent:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/ai-agent.Dockerfile
+    container_name: shoppilot-ai-agent
+    environment:
+      API_BASE_URL: http://api-server:4000
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-in-production}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-4-20250514}
+    ports:
+      - "8000:8000"
+
+  api-server:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api-server.Dockerfile
+    container_name: shoppilot-api-server
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-shoppilot}:${POSTGRES_PASSWORD:-shoppilot_dev_password}@postgres:5432/${POSTGRES_DB:-shoppilot_db}?schema=public
+      REDIS_URL: redis://redis:6379
+      AI_AGENT_URL: http://ai-agent:8000
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-in-production-min-32-chars}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-refresh-secret-change-in-production-min-32-chars}
+      JWT_CUSTOMER_SECRET: ${JWT_CUSTOMER_SECRET:-dev-customer-secret-change-in-production-min-32-chars}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-in-production}
+      WEBHOOK_SIGNING_SECRET: ${WEBHOOK_SIGNING_SECRET:-dev-webhook-hmac-secret-change-in-production}
+      INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+    ports:
+      - "4000:4000"
+
+  notification-service:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/notification-service.Dockerfile
+    container_name: shoppilot-notification-worker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-shoppilot}:${POSTGRES_PASSWORD:-shoppilot_dev_password}@postgres:5432/${POSTGRES_DB:-shoppilot_db}?schema=public
+      REDIS_URL: redis://redis:6379
+
+  ecommerce-store:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+      args:
+        APP_DIR: apps/ecommerce-store
+        PORT: 3000
+    container_name: shoppilot-store
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+      NEXT_PUBLIC_DEFAULT_STORE_SLUG: stylekart
+    ports:
+      - "3000:3000"
+
+  saas-dashboard:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+      args:
+        APP_DIR: apps/saas-dashboard
+        PORT: 3001
+    container_name: shoppilot-dashboard
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    ports:
+      - "3001:3001"
+
+  super-admin:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+      args:
+        APP_DIR: apps/super-admin
+        PORT: 3002
+    container_name: shoppilot-super-admin
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    ports:
+      - "3002:3002"
+
 volumes:
   shoppilot_pg_data:
   shoppilot_redis_data:
